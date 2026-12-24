@@ -41,21 +41,21 @@ The PDF is **not included**. The original repo shipped a copyrighted medical enc
 
 ## Setup (Windows, PowerShell)
 
-Requirements: [Anaconda or Miniconda](https://www.anaconda.com/download), [Ollama](https://ollama.com), Git. A GPU helps Ollama but is not required.
+Requirements: Python 3.11 or 3.12, [Ollama](https://ollama.com), Git. A GPU helps Ollama but is not required.
 
-**Quick way:** open *Anaconda PowerShell Prompt* in the repo folder and run
+**Quick way:** open PowerShell in the repo folder and run
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\run_all.ps1
 ```
 
-It creates the `medbot` conda environment, installs the packages, pulls the Ollama models, builds the vector store, runs a smoke test and the RAGAS evaluation, and saves a log in `logs\`.
+It creates a `.venv` virtual environment, installs the packages, pulls the Ollama models, builds the vector store, runs a smoke test and the RAGAS evaluation, and saves a log in `logs\`.
 
 **Step by step:**
 
 ```powershell
-conda create -y -n medbot python=3.11
-conda activate medbot
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env          # then edit .env if you want Pinecone
 ollama pull llama2:7b-chat
