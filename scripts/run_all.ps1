@@ -3,7 +3,8 @@
 #     powershell -ExecutionPolicy Bypass -File scripts\run_all.ps1
 # Optional: -SkipInstall (packages already installed), -SkipIndex (vector store already built),
 #           -EvalLimit 3 (quick evaluation on 3 questions only)
-param([switch]$SkipInstall, [switch]$SkipIndex, [int]$EvalLimit = 0)
+#           -PythonExe "C:\path\to\python.exe" (if Python is not found automatically)
+param([switch]$SkipInstall, [switch]$SkipIndex, [int]$EvalLimit = 0, [string]$PythonExe = "")
 
 $ErrorActionPreference = "Continue"
 $env:PYTHONUTF8 = "1"
@@ -34,15 +35,26 @@ foreach ($tool in "ollama", "git") {
 }
 # find a Python 3.11 or 3.12 to create the virtual environment with
 $basePy = $null; $baseArgs = @(); $ver = ""
-foreach ($c in "py -3.12", "py -3.11", "python") {
-    $parts = $c -split " "
-    if (Get-Command $parts[0] -ErrorAction SilentlyContinue) {
-        $extra = @($parts | Select-Object -Skip 1)
-        $ver = & $parts[0] @extra -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null
-        if ("$ver" -in "3.11", "3.12", "3.13") { $basePy = $parts[0]; $baseArgs = $extra; break }
-    }
+$cands = @()
+if ($PythonExe) { $cands += ,@($PythonExe) }
+$cands += ,@("py", "-3.12"); $cands += ,@("py", "-3.11"); $cands += ,@("python"); $cands += ,@("python3")
+# common install folders, used when Python is installed but not on PATH
+$dirs = @("$env:LOCALAPPDATA\Programs\Python", "C:\Program Files", "C:\")
+foreach ($d in $dirs) {
+    Get-ChildItem -Path $d -Directory -Filter "Python31*" -ErrorAction SilentlyContinue |
+        ForEach-Object { $exe = Join-Path $_.FullName "python.exe"; if (Test-Path $exe) { $cands += ,@($exe) } }
 }
-if (-not $basePy -and -not (Test-Path $venvPy)) { Say "MISSING: Python 3.11, 3.12 or 3.13 not found."; exit 1 }
+foreach ($cand in $cands) {
+    $exe = $cand[0]; $extra = @($cand | Select-Object -Skip 1)
+    if (-not (Get-Command $exe -ErrorAction SilentlyContinue)) { continue }
+    $ver = & $exe @extra -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null
+    if ("$ver" -in "3.11", "3.12", "3.13") { $basePy = $exe; $baseArgs = $extra; Say "Using Python $ver ($exe $extra)"; break }
+}
+if (-not $basePy -and -not (Test-Path $venvPy)) {
+    Say "MISSING: Python 3.11, 3.12 or 3.13 not found. Find your python.exe and run again with:"
+    Say '  powershell -ExecutionPolicy Bypass -File scripts\run_all.ps1 -PythonExe "C:\full\path\to\python.exe"'
+    exit 1
+}
 Step "Machine" { nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; git log --oneline -1 }
 
 if (-not (Test-Path .env)) { Copy-Item .env.example .env; Say "Created .env from .env.example (VECTOR_STORE=faiss)" }
