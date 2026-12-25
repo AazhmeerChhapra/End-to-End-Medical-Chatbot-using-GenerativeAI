@@ -1,0 +1,30 @@
+{
+ "date": "2026-12-25T20:17:11",
+ "questions": 18,
+ "vector_store": "faiss",
+ "llm_backend": "ollama",
+ "answer_model": "llama2:7b-chat",
+ "judge_model": "qwen2.5:7b",
+ "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+ "top_k": 2,
+ "answer_seconds": 36,
+ "judge_seconds": 243,
+ "python": "3.12.10",
+ "scores": {
+  "faithfulness": {
+   "mean": 0.769,
+   "scored": 18,
+   "failed": 0
+  },
+  "answer_relevancy": {
+   "mean": 0.87,
+   "scored": 18,
+   "failed": 0
+  },
+  "context_precision": {
+   "mean": 0.583,
+   "scored": 18,
+   "failed": 0
+  }
+ }
+}
