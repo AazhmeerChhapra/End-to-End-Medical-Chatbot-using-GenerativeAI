@@ -87,7 +87,13 @@ python eval\ragas_eval.py --limit 3   # quick test
 
 Outputs: `eval/results/ragas_scores.csv` (per question), `eval/results/summary.json` (means, which vector store, which models). A question the judge could not score is counted as failed and left out of the mean, never treated as zero or one.
 
-Measured results and the commands that produced them are in [RESULTS_FOR_CV.md](RESULTS_FOR_CV.md).
+**Results (25 Dec 2026, local FAISS store, 18 questions, LLaMA 2 7B answers, Qwen 2.5 7B judge):**
+
+| Faithfulness | Answer relevancy | Context precision |
+|---|---|---|
+| 0.769 | 0.870 | 0.583 |
+
+These scores used the **local FAISS store**, not Pinecone. Details, timings and the commands that produced them are in [RESULTS_FOR_CV.md](RESULTS_FOR_CV.md).
 
 ## Project structure
 

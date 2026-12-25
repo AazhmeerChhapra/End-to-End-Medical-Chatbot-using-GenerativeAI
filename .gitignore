@@ -8,6 +8,10 @@ model/
 *.bin
 *.gguf
 
+# evaluation outputs that contain passages from the source PDF (summary.json is committed)
+eval/results/answers.json
+eval/results/ragas_scores.csv
+
 # generated
 .venv/
 vectorstore/
