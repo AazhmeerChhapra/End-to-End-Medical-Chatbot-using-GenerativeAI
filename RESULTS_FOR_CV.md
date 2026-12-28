@@ -15,12 +15,12 @@ Every number here comes from one run on my own machine on 25 Dec 2026 (log: `log
 | Vector store built | 637 pages, 5,859 chunks (500 chars, 20 overlap), FAISS, 73 s | `python store_index.py` |
 | Chatbot starts and answers | passed: app loaded in 8.8 s, first answer in 29.3 s (includes loading LLaMA 2 onto the GPU), Flask `/` and `/get` both HTTP 200 | `python scripts\smoke_test.py` |
 | Copyrighted PDF removed from tracked files, `data/` in `.gitignore` | done | `git show --stat` |
-| PDF and old API key removed from git history | waiting for approval (needs force push) | `rewrite_history.ps1` |
+| PDF and old API key removed from git history | done: rewritten with git filter-repo and force-pushed on 25 Dec 2026; repo size 13.4 MB to 33 KB; PDF and key found in 0 commits afterwards | `rewrite_history.ps1`, `git push --force origin main` |
 
 ## Task 2: RAGAS evaluation
 
 18 test questions, local FAISS store, answers from LLaMA 2 7B chat (Ollama), judged by Qwen 2.5 7B (Ollama, temperature 0), top-k = 2, embeddings all-MiniLM-L6-v2. No paid API.
-Command: `python eval\ragas_eval.py`. Total time 4 min 51 s (answers about 49 s, scoring 4 min 2 s for 54 metric jobs).
+Command: `python eval\ragas_eval.py`. Total time 4 min 51 s including model loading (answering 36 s, scoring 243 s for 54 metric jobs, from summary.json).
 
 | Metric | Mean | Scored / total |
 |---|---|---|
